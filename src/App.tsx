@@ -81,6 +81,8 @@ function BirdEmblem({ type, size = 28 }: { type: BirdType; size?: number }) {
 }
 
 type ViewportProfile = {
+  width: number;
+  height: number;
   isPortrait: boolean;
   isPhonePortrait: boolean;
   isTabletPortrait: boolean;
@@ -88,7 +90,13 @@ type ViewportProfile = {
 
 function getViewportProfile(): ViewportProfile {
   if (typeof window === 'undefined') {
-    return { isPortrait: false, isPhonePortrait: false, isTabletPortrait: false };
+    return {
+      width: 1280,
+      height: 800,
+      isPortrait: false,
+      isPhonePortrait: false,
+      isTabletPortrait: false,
+    };
   }
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -103,7 +111,7 @@ function getViewportProfile(): ViewportProfile {
   const isTabletPortrait =
     isPortrait && isTouch && shortSide > 540 && shortSide <= 1280;
 
-  return { isPortrait, isPhonePortrait, isTabletPortrait };
+  return { width: w, height: h, isPortrait, isPhonePortrait, isTabletPortrait };
 }
 
 export default function App() {
@@ -398,8 +406,8 @@ export default function App() {
       <div className="min-h-screen bg-slate-950 text-slate-50 flex flex-col">
         {/* Clean Top Navigation Contract */}
         <header className="w-full border-b border-slate-800/80 bg-slate-950/90">
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
-            <span className="font-display text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 sm:gap-8">
+            <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0">
               Bird Island Siege
             </span>
 
@@ -439,7 +447,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handlePlayCampaign}
-                className="px-4 py-2 text-sm font-semibold text-slate-950 bg-amber-400 rounded-lg hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 bg-amber-400 rounded-lg hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Play Campaign
               </button>
@@ -447,15 +455,15 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-10 space-y-14">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10 sm:space-y-14">
           {/* Hero Split Section */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="lg:col-span-5 flex flex-col justify-between bg-slate-900 border border-slate-800 rounded-2xl p-8">
-              <div className="space-y-5">
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+            <div className="lg:col-span-5 flex flex-col justify-between bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-8">
+              <div className="space-y-4 sm:space-y-5">
                 <div className="text-xs font-medium text-amber-400 tracking-wide">
                   Bird Island · 100 Siege Levels · {totalStarsEarned}/{maxTotalStars} Stars
                 </div>
-                <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+                <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
                   Topple the Piggy Fortresses. Rescue the Eggs.
                 </h1>
                 <p className="text-slate-300 text-base leading-relaxed">
@@ -615,29 +623,31 @@ export default function App() {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-50 flex flex-col">
         <header className="w-full border-b border-slate-800 bg-slate-950/95 sticky top-0 z-20 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-6">
             <button
               type="button"
               onClick={() => {
                 soundFX.playClick();
                 setGameState('TITLE_MENU');
               }}
-              className="font-display text-xl font-bold text-white hover:text-amber-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="font-display text-lg sm:text-xl font-bold text-white hover:text-amber-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Bird Island Siege
             </button>
 
-            <div className="flex items-center gap-6 text-sm text-slate-300">
+            <div className="flex items-center gap-2.5 sm:gap-6 text-xs sm:text-sm text-slate-300">
               <span className="font-mono-num whitespace-nowrap">
-                {totalStarsEarned} / {maxTotalStars} Stars
+                {totalStarsEarned}/{maxTotalStars} ★
               </span>
               <button
                 type="button"
                 onClick={handleUnlockAll}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Unlock className="w-3.5 h-3.5" />
-                Unlock All 100
+                <span>
+                  Unlock<span className="hidden sm:inline"> All 100</span>
+                </span>
               </button>
               <button
                 type="button"
@@ -651,19 +661,19 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-10 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-2">
-              <h1 className="font-display text-3xl font-extrabold text-white">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
+            <div className="space-y-1.5 sm:space-y-2">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
                 100-Level Island Campaign
               </h1>
-              <p className="text-sm text-slate-400">
-                Easy timber forts (1–25), Medium boulder &amp; spring-bumper trials (26–60), and Hard steel-shielded castles (61–100).
+              <p className="text-xs sm:text-sm text-slate-400">
+                Easy forts (1–25), Medium balloon, spike, boulder &amp; windmill trials (26–60), and Hard magma &amp; steel castles (61–100).
               </p>
             </div>
 
             {/* Interactive Difficulty Filter Tabs */}
-            <div className="inline-flex items-center gap-1 p-1 bg-slate-900 border border-slate-800 rounded-xl self-start">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-900 border border-slate-800 rounded-xl self-start max-w-full">
               {(
                 [
                   { id: 'ALL', label: 'All (100)' },
@@ -679,7 +689,7 @@ export default function App() {
                     soundFX.playClick();
                     setDifficultyFilter(tab.id);
                   }}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     difficultyFilter === tab.id
                       ? 'bg-amber-400 text-slate-950'
                       : 'text-slate-300 hover:text-white'
@@ -780,6 +790,9 @@ export default function App() {
     (viewport.isPhonePortrait && forceLandscapeOnPhone) ||
     (viewport.isTabletPortrait &&
       (tabletManualLandscape !== null ? tabletManualLandscape : tabletMovedHorizontal));
+  const isCompactLandscape =
+    isRotatedLandscape || (viewport.width > viewport.height && viewport.height <= 540);
+  const isNarrowPortrait = viewport.isPhonePortrait && !isRotatedLandscape;
 
   return (
     <div
@@ -789,67 +802,77 @@ export default function App() {
           : 'h-[100dvh] w-screen overflow-hidden bg-slate-950 flex flex-col select-none overscroll-none'
       }
     >
-      {/* Compact Top Gameplay HUD */}
+      {/* Compact Top Gameplay HUD & Scoreboard */}
       <header
-        className={`shrink-0 bg-slate-950/95 border-b border-slate-800 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4 z-20 ${
-          isRotatedLandscape ? 'py-1' : 'py-2'
+        className={`shrink-0 bg-slate-950/95 border-b border-slate-800 px-2.5 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-3 z-20 ${
+          isCompactLandscape
+            ? 'py-1 flex-nowrap'
+            : isNarrowPortrait
+              ? 'py-1.5 flex-wrap'
+              : 'py-2 flex-nowrap'
         }`}
       >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => {
               soundFX.playClick();
               setGameState('LEVEL_SELECT');
             }}
-            className="min-h-[40px] px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className={`px-2.5 sm:px-3 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              isCompactLandscape || isNarrowPortrait ? 'h-9' : 'min-h-[40px]'
+            }`}
           >
             Levels
           </button>
           <div
             className={`${
-              isRotatedLandscape ? 'flex' : 'hidden sm:flex'
+              isCompactLandscape ? 'flex' : 'hidden sm:flex'
             } items-baseline gap-2 min-w-0`}
           >
-            <span className="font-display text-sm sm:text-base font-bold text-white truncate">
+            <span className="font-display text-xs sm:text-sm lg:text-base font-bold text-white truncate max-w-[140px] md:max-w-[240px] lg:max-w-none">
               Lv {currentLevel.id}/100: {currentLevel.name}
             </span>
-            <span className="hidden md:inline text-xs text-slate-400 truncate shrink-0">
+            <span className="hidden xl:inline text-xs text-slate-400 truncate shrink-0">
               · {currentLevel.difficulty} · {currentLevel.chapter}
             </span>
           </div>
         </div>
 
-        {/* Center Metrics (tabular-nums) */}
-        <div className="flex items-center gap-3 sm:gap-5 text-sm shrink-0">
-          <div className="flex items-baseline gap-2">
-            <span className="text-xs text-slate-400">Score</span>
-            <span className="font-mono-num font-bold text-amber-400 text-base">
+        {/* Center Scoreboard */}
+        <div className="flex items-center gap-2.5 sm:gap-4 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 shrink-0">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[11px] sm:text-xs text-slate-400">Score</span>
+            <span className="font-mono-num font-bold text-amber-400 text-sm sm:text-base">
               {hud.score.toLocaleString()}
             </span>
           </div>
-          <div className="hidden md:flex items-baseline gap-2">
+          <div className="hidden lg:flex items-baseline gap-1.5">
             <span className="text-xs text-slate-400">Best</span>
-            <span className="font-mono-num font-semibold text-slate-200">
+            <span className="font-mono-num font-semibold text-slate-200 text-sm">
               {Math.max(bestScoreForLevel, hud.score).toLocaleString()}
             </span>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-xs text-slate-400">Pigs</span>
-            <span className="font-mono-num font-bold text-lime-400">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[11px] sm:text-xs text-slate-400">Pigs</span>
+            <span className="font-mono-num font-bold text-lime-400 text-sm sm:text-base">
               {hud.pigsRemaining}/{hud.totalPigs}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => {
               soundFX.playClick();
               setInspectTarget((prev) => (prev === 'sling' ? 'fortress' : 'sling'));
             }}
-            className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              isCompactLandscape || isNarrowPortrait
+                ? 'h-9 w-9 lg:w-auto lg:px-3'
+                : 'min-h-[40px] min-w-[40px] px-2.5 lg:px-3'
+            } ${
               inspectTarget === 'fortress'
                 ? 'bg-amber-400 text-slate-950 border-amber-300'
                 : 'bg-slate-900 text-slate-200 border-slate-700 hover:bg-slate-800'
@@ -857,7 +880,7 @@ export default function App() {
             title="Pan camera to inspect fortress"
           >
             <Eye className="w-4 h-4" />
-            <span className="hidden sm:inline">
+            <span className="hidden lg:inline">
               {inspectTarget === 'fortress' ? 'Back to Sling' : 'Inspect'}
             </span>
           </button>
@@ -865,7 +888,9 @@ export default function App() {
           <button
             type="button"
             onClick={handleRestart}
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+            className={`inline-flex items-center justify-center rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer ${
+              isCompactLandscape || isNarrowPortrait ? 'h-9 w-9' : 'min-h-[40px] min-w-[40px] p-2'
+            }`}
             aria-label="Restart level"
             title="Restart level"
           >
@@ -875,7 +900,9 @@ export default function App() {
           <button
             type="button"
             onClick={handleToggleMute}
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+            className={`inline-flex items-center justify-center rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer ${
+              isCompactLandscape || isNarrowPortrait ? 'h-9 w-9' : 'min-h-[40px] min-w-[40px] p-2'
+            }`}
             aria-label={muted ? 'Unmute audio' : 'Mute audio'}
             title={muted ? 'Unmute audio' : 'Mute audio'}
           >
@@ -889,7 +916,7 @@ export default function App() {
                 soundFX.playClick();
                 setForceLandscapeOnPhone((v) => !v);
               }}
-              className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`h-9 inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 text-[11px] sm:text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 forceLandscapeOnPhone
                   ? 'bg-amber-400 text-slate-950 border-amber-300'
                   : 'bg-slate-900 text-slate-200 border-slate-700 hover:bg-slate-800'
@@ -897,9 +924,9 @@ export default function App() {
               title={forceLandscapeOnPhone ? 'Switch to portrait view' : 'Switch to horizontal view'}
               aria-label="Toggle horizontal view"
             >
-              <RotateCw className="w-4 h-4" />
+              <RotateCw className="w-3.5 h-3.5" />
               <span className="whitespace-nowrap">
-                {forceLandscapeOnPhone ? 'Horizontal' : 'Portrait'}
+                {forceLandscapeOnPhone ? 'Horiz' : 'Port'}
               </span>
             </button>
           )}
@@ -916,7 +943,7 @@ export default function App() {
                   return null;
                 });
               }}
-              className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[38px] inline-flex items-center justify-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isRotatedLandscape
                   ? 'bg-amber-400 text-slate-950 border-amber-300'
                   : 'bg-slate-900 text-slate-200 border-slate-700 hover:bg-slate-800'
@@ -942,7 +969,9 @@ export default function App() {
           <button
             type="button"
             onClick={handleToggleFullscreen}
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+            className={`inline-flex items-center justify-center rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer ${
+              isCompactLandscape || isNarrowPortrait ? 'h-9 w-9' : 'min-h-[40px] min-w-[40px] p-2'
+            }`}
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen landscape'}
             title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen landscape'}
           >
@@ -955,7 +984,9 @@ export default function App() {
               soundFX.playClick();
               setGameState((prev) => (prev === 'PAUSED' ? 'PLAYING' : 'PAUSED'));
             }}
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+            className={`inline-flex items-center justify-center rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer ${
+              isCompactLandscape || isNarrowPortrait ? 'h-9 w-9' : 'min-h-[40px] min-w-[40px] p-2'
+            }`}
             aria-label="Pause game"
             title="Pause"
           >
@@ -984,35 +1015,38 @@ export default function App() {
         {gameState === 'PLAYING' && activeBirdMeta && (
           <div
             className={`pointer-events-none absolute flex items-end justify-between ${
-              isRotatedLandscape
-                ? 'bottom-2 left-3 right-3 flex-nowrap gap-2'
-                : 'bottom-4 left-4 right-4 flex-wrap gap-4'
+              isCompactLandscape
+                ? 'bottom-2 left-2.5 right-2.5 flex-nowrap gap-2'
+                : 'bottom-3 sm:bottom-4 left-3 sm:left-4 right-3 sm:right-4 flex-wrap gap-2 sm:gap-4'
             }`}
           >
             <div
-              className={`flex items-center gap-2.5 rounded-xl border backdrop-blur-md transition-colors ${
-                isRotatedLandscape ? 'px-3 py-1.5' : 'px-4 py-2.5'
+              className={`flex items-center gap-2 rounded-xl border backdrop-blur-md transition-colors ${
+                isCompactLandscape || isNarrowPortrait ? 'px-2.5 py-1.5' : 'px-4 py-2.5'
               } ${
                 hud.canTriggerAbility
                   ? 'bg-amber-500/95 border-amber-300 text-slate-950 shadow-lg'
                   : 'bg-slate-950/80 border-slate-700/80 text-slate-100'
               }`}
             >
-              <BirdEmblem type={activeBirdMeta.type} size={isRotatedLandscape ? 24 : 30} />
-              <div className="text-xs leading-tight">
+              <BirdEmblem
+                type={activeBirdMeta.type}
+                size={isCompactLandscape || isNarrowPortrait ? 22 : 30}
+              />
+              <div className="text-[11px] sm:text-xs leading-tight">
                 <div className="font-bold flex items-center gap-1.5 whitespace-nowrap">
                   <span>{activeBirdMeta.name}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activeBirdMeta.abilityName}</span>
                   {hud.canTriggerAbility && (
-                    <span className="inline-flex items-center gap-0.5 font-extrabold uppercase tracking-wide ml-1">
+                    <span className="inline-flex items-center gap-0.5 font-extrabold uppercase tracking-wide ml-0.5">
                       <Zap className="w-3.5 h-3.5 fill-current" />
-                      Tap or Space!
+                      Tap!
                     </span>
                   )}
                 </div>
                 <div
-                  className={`${isRotatedLandscape ? 'hidden md:block' : ''} ${
+                  className={`${isCompactLandscape || isNarrowPortrait ? 'hidden md:block' : ''} ${
                     hud.canTriggerAbility ? 'text-slate-900 font-medium' : 'text-slate-300'
                   }`}
                 >
@@ -1021,9 +1055,9 @@ export default function App() {
               </div>
             </div>
 
-            <div className="pointer-events-auto flex flex-col items-end gap-2">
+            <div className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2">
               {showBirdTray && hud.canSwapBird && (
-                <div className="bg-slate-950/95 border border-slate-700 rounded-xl p-2.5 shadow-2xl backdrop-blur-md grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                <div className="bg-slate-950/95 border border-slate-700 rounded-xl p-2 sm:p-2.5 shadow-2xl backdrop-blur-md grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-[210px] overflow-y-auto">
                   {(Object.keys(BIRD_CATALOG) as BirdType[]).map((bKey) => {
                     const meta = BIRD_CATALOG[bKey];
                     const selected = hud.activeBird === bKey;
@@ -1046,19 +1080,19 @@ export default function App() {
                         }`}
                         title={`${meta.name}: ${meta.abilityHint}`}
                       >
-                        <BirdEmblem type={bKey} size={22} />
-                        <span className="truncate max-w-[60px]">{meta.name}</span>
+                        <BirdEmblem type={bKey} size={20} />
+                        <span className="truncate max-w-[56px]">{meta.name}</span>
                       </button>
                     );
                   })}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                 {hud.queuedBirds.length > 0 && (
-                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/80 backdrop-blur-md text-xs text-slate-300">
-                    <span className="hidden sm:inline pl-1">Tap Next to swap:</span>
-                    <span className="sm:hidden pl-1">Next:</span>
+                  <div className="flex items-center gap-1 sm:gap-1.5 px-2 py-1 rounded-xl bg-slate-950/85 border border-slate-700/80 backdrop-blur-md text-[11px] sm:text-xs text-slate-300">
+                    <span className="hidden lg:inline pl-1">Tap Next to swap:</span>
+                    <span className="lg:hidden pl-0.5">Next:</span>
                     <div className="flex items-center gap-1">
                       {hud.queuedBirds.map((qb, i) => {
                         const qbMeta = BIRD_CATALOG[qb];
@@ -1075,13 +1109,20 @@ export default function App() {
                             }}
                             title={`Tap to swap ${qbMeta.name} into slingshot`}
                             aria-label={`Swap ${qbMeta.name} into slingshot`}
-                            className={`min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] inline-flex items-center justify-center rounded-lg border transition-transform ${
+                            className={`inline-flex items-center justify-center rounded-lg border transition-transform ${
+                              isCompactLandscape || isNarrowPortrait
+                                ? 'min-w-[32px] min-h-[32px]'
+                                : 'min-w-[38px] min-h-[38px]'
+                            } ${
                               hud.canSwapBird
                                 ? 'bg-slate-900 border-slate-700 hover:border-amber-400 active:scale-95 cursor-pointer'
                                 : 'bg-slate-900/50 border-slate-800 opacity-60 cursor-default'
                             }`}
                           >
-                            <BirdEmblem type={qb} size={24} />
+                            <BirdEmblem
+                              type={qb}
+                              size={isCompactLandscape || isNarrowPortrait ? 20 : 24}
+                            />
                           </button>
                         );
                       })}
@@ -1096,13 +1137,17 @@ export default function App() {
                       soundFX.playClick();
                       setShowBirdTray((s) => !s);
                     }}
-                    className={`min-h-[40px] px-3.5 py-2 rounded-xl border backdrop-blur-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`rounded-xl border backdrop-blur-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isCompactLandscape || isNarrowPortrait
+                        ? 'min-h-[36px] px-2.5 py-1.5'
+                        : 'min-h-[40px] px-3.5 py-2'
+                    } ${
                       showBirdTray
                         ? 'bg-amber-400 text-slate-950 border-amber-300'
                         : 'bg-slate-950/85 text-slate-100 border-slate-700 hover:border-amber-400'
                     }`}
                   >
-                    {showBirdTray ? 'Close Flock' : 'All Birds (11)'}
+                    {showBirdTray ? 'Close' : isCompactLandscape ? 'Birds (11)' : 'All Birds (11)'}
                   </button>
                 )}
               </div>
@@ -1112,31 +1157,45 @@ export default function App() {
 
         {/* Pause Modal */}
         {gameState === 'PAUSED' && (
-          <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-6 z-30">
-            <div className="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-7 text-center space-y-6 shadow-2xl">
+          <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 z-30 overflow-y-auto">
+            <div
+              className={`w-full bg-slate-900 border border-slate-700 rounded-2xl text-center shadow-2xl my-auto ${
+                isCompactLandscape ? 'max-w-md p-4 space-y-3' : 'max-w-sm p-6 sm:p-7 space-y-5'
+              }`}
+            >
               <div className="space-y-1">
-                <h2 className="font-display text-2xl font-bold text-white">Game Paused</h2>
-                <p className="text-sm text-slate-400">
+                <h2
+                  className={`font-display font-bold text-white ${
+                    isCompactLandscape ? 'text-xl' : 'text-2xl'
+                  }`}
+                >
+                  Game Paused
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-400">
                   Level {currentLevel.id} · {currentLevel.difficulty} · {currentLevel.name}
                 </p>
               </div>
-              <div className="flex flex-col gap-3">
+              <div
+                className={
+                  isCompactLandscape ? 'grid grid-cols-3 gap-2' : 'flex flex-col gap-2.5 sm:gap-3'
+                }
+              >
                 <button
                   type="button"
                   onClick={() => {
                     soundFX.playClick();
                     setGameState('PLAYING');
                   }}
-                  className="w-full py-2.5 px-4 bg-amber-400 text-slate-950 font-bold rounded-xl hover:bg-amber-300 transition-colors cursor-pointer"
+                  className="w-full py-2 sm:py-2.5 px-3 sm:px-4 bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl hover:bg-amber-300 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Resume
                 </button>
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="w-full py-2.5 px-4 bg-slate-800 text-white font-semibold rounded-xl border border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer"
+                  className="w-full py-2 sm:py-2.5 px-3 sm:px-4 bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl border border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  Restart Level
+                  Restart
                 </button>
                 <button
                   type="button"
@@ -1144,25 +1203,29 @@ export default function App() {
                     soundFX.playClick();
                     setGameState('LEVEL_SELECT');
                   }}
-                  className="w-full py-2.5 px-4 bg-slate-950 text-slate-300 font-medium rounded-xl border border-slate-800 hover:text-white transition-colors cursor-pointer"
+                  className="w-full py-2 sm:py-2.5 px-3 sm:px-4 bg-slate-950 text-slate-300 text-xs sm:text-sm font-medium rounded-xl border border-slate-800 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  Level Select
+                  Levels
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Round Summary (Victory) Modal */}
+        {/* Round Summary (Victory Scoreboard) Modal */}
         {gameState === 'ROUND_SUMMARY' && roundResult && (
-          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-6 z-30">
-            <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-8 text-center space-y-6 shadow-2xl">
-              <div className="space-y-2">
-                <div className="flex items-center justify-center gap-2">
+          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 z-30 overflow-y-auto">
+            <div
+              className={`w-full bg-slate-900 border border-slate-700 rounded-2xl text-center shadow-2xl my-auto ${
+                isCompactLandscape ? 'max-w-lg p-4 space-y-2.5' : 'max-w-md p-6 sm:p-8 space-y-5'
+              }`}
+            >
+              <div className={isCompactLandscape ? 'space-y-1' : 'space-y-2'}>
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2">
                   {[1, 2, 3].map((n) => (
                     <Star
                       key={n}
-                      className={`w-10 h-10 ${
+                      className={`${isCompactLandscape ? 'w-7 h-7' : 'w-9 h-9 sm:w-10 sm:h-10'} ${
                         n <= roundResult.stars
                           ? 'text-amber-400 fill-amber-400'
                           : 'text-slate-700'
@@ -1170,40 +1233,85 @@ export default function App() {
                     />
                   ))}
                 </div>
-                <h2 className="font-display text-3xl font-extrabold text-white">
+                <h2
+                  className={`font-display font-extrabold text-white ${
+                    isCompactLandscape ? 'text-xl' : 'text-2xl sm:text-3xl'
+                  }`}
+                >
                   Fortress Cleared!
                 </h2>
-                <p className="text-sm text-slate-400">
+                <p className="text-xs sm:text-sm text-slate-400">
                   Level {currentLevel.id} · {currentLevel.difficulty} · {currentLevel.name}
                 </p>
               </div>
 
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Final Score</span>
-                  <span className="font-mono-num font-bold text-lg text-amber-400">
-                    {roundResult.score.toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Unused Flock Bonus</span>
-                  <span className="font-mono-num text-emerald-400">
-                    {roundResult.unusedBirds} × 10,000
-                  </span>
-                </div>
-                {roundResult.isNewBest && (
-                  <div className="pt-1 flex items-center justify-center gap-1.5 text-xs font-semibold text-amber-300">
-                    <Trophy className="w-3.5 h-3.5" />
-                    New Level Record
+              {isCompactLandscape ? (
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                      <div className="text-[11px] text-slate-400">Final Score</div>
+                      <div className="font-mono-num font-bold text-base text-amber-400">
+                        {roundResult.score.toLocaleString()}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-slate-400">Unused Bonus</div>
+                      <div className="font-mono-num font-semibold text-sm text-emerald-400">
+                        {roundResult.unusedBirds} × 10k
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-slate-400">Best Score</div>
+                      <div className="font-mono-num font-semibold text-sm text-slate-100">
+                        {Math.max(bestScoreForLevel, roundResult.score).toLocaleString()}
+                      </div>
+                    </div>
                   </div>
-                )}
-              </div>
+                  {roundResult.isNewBest && (
+                    <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-amber-300">
+                      <Trophy className="w-3.5 h-3.5" />
+                      New Level Record
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">Final Score</span>
+                    <span className="font-mono-num font-bold text-lg text-amber-400">
+                      {roundResult.score.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">Unused Flock Bonus</span>
+                    <span className="font-mono-num text-emerald-400">
+                      {roundResult.unusedBirds} × 10,000
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">Best Score</span>
+                    <span className="font-mono-num text-slate-200">
+                      {Math.max(bestScoreForLevel, roundResult.score).toLocaleString()}
+                    </span>
+                  </div>
+                  {roundResult.isNewBest && (
+                    <div className="pt-1 flex items-center justify-center gap-1.5 text-xs font-semibold text-amber-300">
+                      <Trophy className="w-3.5 h-3.5" />
+                      New Level Record
+                    </div>
+                  )}
+                </div>
+              )}
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div
+                className={`flex gap-2.5 sm:gap-3 ${
+                  isCompactLandscape ? 'flex-row' : 'flex-col sm:flex-row'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="flex-1 py-2.5 px-4 bg-slate-800 text-white font-semibold rounded-xl border border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer"
+                  className="flex-1 py-2 sm:py-2.5 px-4 bg-slate-800 text-white text-sm font-semibold rounded-xl border border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer"
                 >
                   Replay
                 </button>
@@ -1211,7 +1319,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => startLevel(currentLevelIdx + 1)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-amber-400 text-slate-950 font-bold rounded-xl hover:bg-amber-300 transition-colors cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2 sm:py-2.5 px-4 bg-amber-400 text-slate-950 text-sm font-bold rounded-xl hover:bg-amber-300 transition-colors cursor-pointer"
                   >
                     Next Level
                     <ArrowRight className="w-4 h-4" />
@@ -1223,7 +1331,7 @@ export default function App() {
                       soundFX.playClick();
                       setGameState('LEVEL_SELECT');
                     }}
-                    className="flex-1 py-2.5 px-4 bg-amber-400 text-slate-950 font-bold rounded-xl hover:bg-amber-300 transition-colors cursor-pointer"
+                    className="flex-1 py-2 sm:py-2.5 px-4 bg-amber-400 text-slate-950 text-sm font-bold rounded-xl hover:bg-amber-300 transition-colors cursor-pointer"
                   >
                     Island Map
                   </button>
@@ -1233,42 +1341,58 @@ export default function App() {
           </div>
         )}
 
-        {/* Game Over (Defeat) Modal */}
+        {/* Game Over (Defeat Scoreboard) Modal */}
         {gameState === 'GAME_OVER' && roundResult && (
-          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-6 z-30">
-            <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-8 text-center space-y-6 shadow-2xl">
-              <div className="space-y-2">
-                <h2 className="font-display text-3xl font-extrabold text-white">
+          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 z-30 overflow-y-auto">
+            <div
+              className={`w-full bg-slate-900 border border-slate-700 rounded-2xl text-center shadow-2xl my-auto ${
+                isCompactLandscape ? 'max-w-md p-4 space-y-3' : 'max-w-md p-6 sm:p-8 space-y-5'
+              }`}
+            >
+              <div className="space-y-1.5">
+                <h2
+                  className={`font-display font-extrabold text-white ${
+                    isCompactLandscape ? 'text-xl' : 'text-2xl sm:text-3xl'
+                  }`}
+                >
                   Pigs Held the Fort!
                 </h2>
-                <p className="text-sm text-slate-400">
+                <p className="text-xs sm:text-sm text-slate-400">
                   {hud.pigsRemaining} {hud.pigsRemaining === 1 ? 'pig' : 'pigs'} survived in{' '}
                   {currentLevel.name}. Try aiming for weak supports or TNT crates.
                 </p>
               </div>
 
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between text-sm">
+              <div
+                className={`bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-sm ${
+                  isCompactLandscape ? 'p-2.5' : 'p-4'
+                }`}
+              >
                 <span className="text-slate-400">Score Reached</span>
                 <span className="font-mono-num font-bold text-slate-100">
                   {roundResult.score.toLocaleString()}
                 </span>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div
+                className={`flex gap-2.5 sm:gap-3 ${
+                  isCompactLandscape ? 'flex-row' : 'flex-col sm:flex-row'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => {
                     soundFX.playClick();
                     setGameState('LEVEL_SELECT');
                   }}
-                  className="flex-1 py-2.5 px-4 bg-slate-800 text-white font-semibold rounded-xl border border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer"
+                  className="flex-1 py-2 sm:py-2.5 px-4 bg-slate-800 text-white text-sm font-semibold rounded-xl border border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer"
                 >
                   Level Select
                 </button>
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="flex-1 py-2.5 px-4 bg-amber-400 text-slate-950 font-bold rounded-xl hover:bg-amber-300 transition-colors cursor-pointer"
+                  className="flex-1 py-2 sm:py-2.5 px-4 bg-amber-400 text-slate-950 text-sm font-bold rounded-xl hover:bg-amber-300 transition-colors cursor-pointer"
                 >
                   Play Again
                 </button>
