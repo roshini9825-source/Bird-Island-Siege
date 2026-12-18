@@ -29,7 +29,11 @@ export type MaterialType =
   | 'boulder'
   | 'egg'
   | 'steel'
-  | 'bumper';
+  | 'bumper'
+  | 'balloon'
+  | 'spike'
+  | 'windmill'
+  | 'magma';
 
 export type LevelTheme = 'beach' | 'jungle' | 'castle';
 

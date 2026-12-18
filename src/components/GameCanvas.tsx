@@ -132,6 +132,36 @@ const MATERIAL_CONFIG: Record<
     points: 0,
     isStatic: true,
   },
+  balloon: {
+    hp: 12,
+    density: 0.001,
+    friction: 0.35,
+    restitution: 0.42,
+    points: 600,
+    isStatic: true,
+  },
+  spike: {
+    hp: 105,
+    density: 0.0044,
+    friction: 0.95,
+    restitution: 0.04,
+    points: 750,
+  },
+  windmill: {
+    hp: 99999,
+    density: 0.01,
+    friction: 0.25,
+    restitution: 0.55,
+    points: 0,
+    isStatic: true,
+  },
+  magma: {
+    hp: 34,
+    density: 0.0026,
+    friction: 0.8,
+    restitution: 0.08,
+    points: 950,
+  },
 };
 
 const PIG_CONFIG: Record<PigType, { radius: number; hp: number; points: number }> = {
@@ -421,16 +451,28 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       const { x, y } = block.body.position;
       if (block.material === 'tnt') {
         triggerExplosion(x, y, 200, 0.11);
+      } else if (block.material === 'magma') {
+        triggerExplosion(x, y, 145, 0.078);
+      } else if (block.material === 'balloon') {
+        soundFX.playPigPop(false);
+        spawnDebris(x, y, 'spark', '#EC4899', 14, 6);
+        addScore(MATERIAL_CONFIG.balloon.points, x, y, '#F9A8D4');
       } else {
         soundFX.playDestroy(block.material);
         const color =
           block.material === 'ice'
             ? '#7DD3FC'
-            : block.material === 'stone' || block.material === 'boulder'
+            : block.material === 'stone' ||
+                block.material === 'boulder' ||
+                block.material === 'spike'
               ? '#94A3B8'
               : '#F59E0B';
         const kind: Particle['kind'] =
-          block.material === 'ice' ? 'ice' : block.material === 'stone' ? 'stone' : 'wood';
+          block.material === 'ice'
+            ? 'ice'
+            : block.material === 'stone' || block.material === 'spike'
+              ? 'stone'
+              : 'wood';
         spawnDebris(x, y, kind, color, 10, 5.5);
         addScore(MATERIAL_CONFIG[block.material].points, x, y, '#FDE68A');
       }
@@ -468,7 +510,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       // Copy arrays because explosions can destroy blocks/pigs immediately
       const blockSnapshot = [...blocks];
       for (const b of blockSnapshot) {
-        if (b.material === 'egg' || b.material === 'steel' || b.material === 'bumper') continue;
+        if (
+          b.material === 'egg' ||
+          b.material === 'steel' ||
+          b.material === 'bumper' ||
+          b.material === 'windmill'
+        ) {
+          continue;
+        }
         const dx = b.body.position.x - cx;
         const dy = b.body.position.y - cy;
         const dist = Math.hypot(dx, dy);
@@ -555,6 +604,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               );
               emitHud();
             }
+            if (
+              other?.kind === 'block' &&
+              other.material === 'spike' &&
+              target.type !== 'terence' &&
+              target.type !== 'mighty'
+            ) {
+              Matter.Body.setVelocity(target.body, {
+                x: target.body.velocity.x * 0.42,
+                y: target.body.velocity.y * 0.45,
+              });
+            }
             return;
           }
 
@@ -562,7 +622,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             target.kind === 'block' &&
             (target.material === 'egg' ||
               target.material === 'steel' ||
-              target.material === 'bumper')
+              target.material === 'bumper' ||
+              target.material === 'windmill')
           ) {
             if (target.material === 'bumper') {
               soundFX.playImpact('ice', relSpeed * 1.1);
@@ -574,9 +635,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 6,
                 5
               );
-            } else if (target.material === 'steel' && relSpeed > 4.5) {
+            } else if (
+              (target.material === 'steel' || target.material === 'windmill') &&
+              relSpeed > 4.2
+            ) {
               soundFX.playImpact('stone', relSpeed);
             }
+            return;
+          }
+
+          if (target.kind === 'block' && target.material === 'balloon') {
+            removeBlock(target);
             return;
           }
 
@@ -590,7 +659,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             if (other.type === 'blues' && target.material === 'ice') multiplier = 2.8;
             if (
               (other.type === 'bomb' || other.type === 'terence') &&
-              target.material === 'stone'
+              (target.material === 'stone' || target.material === 'spike')
             ) {
               multiplier = 2.2;
             }
@@ -762,7 +831,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           maxLife: 0.32,
         });
         for (const b of [...blocks]) {
-          if (b.material === 'egg' || b.material === 'steel' || b.material === 'bumper') continue;
+          if (
+            b.material === 'egg' ||
+            b.material === 'steel' ||
+            b.material === 'bumper' ||
+            b.material === 'windmill'
+          ) {
+            continue;
+          }
           const dx = b.body.position.x - x;
           const dy = b.body.position.y - y;
           const d = Math.hypot(dx, dy);
@@ -799,7 +875,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         });
         const candidates: Array<{ body: Matter.Body; radius: number; dist: number }> = [];
         for (const b of blocks) {
-          if (b.material === 'egg' || b.material === 'steel' || b.material === 'bumper') continue;
+          if (
+            b.material === 'egg' ||
+            b.material === 'steel' ||
+            b.material === 'bumper' ||
+            b.material === 'windmill'
+          ) {
+            continue;
+          }
           const d = Math.hypot(b.body.position.x - x, b.body.position.y - y);
           if (d < 185) candidates.push({ body: b.body, radius: Math.max(b.w, b.h) * 0.65, dist: d });
         }
@@ -847,7 +930,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           maxLife: 0.42,
         });
         for (const b of [...blocks]) {
-          if (b.material === 'egg' || b.material === 'steel' || b.material === 'bumper') continue;
+          if (
+            b.material === 'egg' ||
+            b.material === 'steel' ||
+            b.material === 'bumper' ||
+            b.material === 'windmill'
+          ) {
+            continue;
+          }
           const dx = b.body.position.x - x;
           const dy = b.body.position.y - y;
           const d = Math.hypot(dx, dy);
@@ -1096,6 +1186,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         // Physics substeps
         accumulator += dtMs;
         while (accumulator >= fixedDt) {
+          for (const b of blocks) {
+            if (b.material === 'windmill') {
+              Matter.Body.rotate(b.body, 0.024);
+              Matter.Body.setAngularVelocity(b.body, 0.024);
+            }
+          }
           Matter.Engine.update(engine, fixedDt);
           accumulator -= fixedDt;
         }

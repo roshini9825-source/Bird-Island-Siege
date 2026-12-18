@@ -279,6 +279,41 @@ function buildTower(
   }
 }
 
+function addBalloonPayload(
+  blocks: BlockDef[],
+  cx: number,
+  balloonH: number,
+  payload: 'tnt' | 'boulder' | 'stone' | 'magma'
+) {
+  blocks.push({
+    x: cx,
+    y: g(balloonH),
+    w: 52,
+    h: 52,
+    material: 'balloon',
+    shape: 'circle',
+  });
+  blocks.push({
+    x: cx,
+    y: g(balloonH + 34),
+    w: 94,
+    h: 16,
+    material: 'wood',
+  });
+  if (payload === 'boulder') {
+    blocks.push({ x: cx - 32, y: g(balloonH + 54), w: 12, h: 24, material: 'ice' });
+    blocks.push({ x: cx + 32, y: g(balloonH + 54), w: 12, h: 24, material: 'ice' });
+  }
+  blocks.push({
+    x: cx,
+    y: g(balloonH + 66),
+    w: 48,
+    h: 48,
+    material: payload,
+    shape: payload === 'boulder' ? 'circle' : 'rect',
+  });
+}
+
 function generateLevel(id: number): LevelDef {
   const chapterIdx = Math.floor((id - 1) / 10);
   const subIdx = (id - 1) % 10;
@@ -308,15 +343,13 @@ function generateLevel(id: number): LevelDef {
     return 'minion';
   };
 
-  const archetype = (id - 1) % 6;
+  const variant = subIdx % 3;
 
-  if (difficulty === 'Easy') {
-    // Easy: Accessible wood & ice structures, TNT opportunities, light stone accents
-    const baseMat: MaterialType = archetype % 2 === 0 ? 'wood' : 'ice';
-    const altMat: MaterialType = baseMat === 'wood' ? 'ice' : 'wood';
-
-    if (archetype === 0 || archetype === 3) {
-      // Single / Wide two-tier tower + rear post
+  // Chapter-driven obstacle architecture across Levels 1..100
+  if (chapterIdx === 0) {
+    // Chapter 1 (1-10): Classic Wood & Glass Beach Forts + TNT Harbor Traps
+    const baseMat: MaterialType = variant === 1 ? 'ice' : 'wood';
+    if (variant === 0) {
       buildTower(
         blocks,
         pigs,
@@ -329,69 +362,27 @@ function generateLevel(id: number): LevelDef {
         id % 3 === 0,
         true
       );
-      if (id > 6) {
+      if (id >= 4) {
         buildTower(
           blocks,
           pigs,
           1430,
           126,
           1,
-          altMat,
+          'ice',
           'wood',
           [pickPig(0.2)],
           false,
           true
         );
       }
-    } else if (archetype === 1 || archetype === 4) {
-      // Twin Pavilions with stolen egg
-      buildTower(
-        blocks,
-        pigs,
-        1100,
-        136,
-        2,
-        'ice',
-        'wood',
-        ['minion', pickPig(0.1)],
-        false,
-        true
-      );
-      blocks.push({
-        x: 1245,
-        y: g(20),
-        w: 34,
-        h: 40,
-        material: 'egg',
-        shape: 'circle',
-      });
-      buildTower(
-        blocks,
-        pigs,
-        1390,
-        136,
-        2,
-        'wood',
-        altMat,
-        [pickPig(0.2), 'minion'],
-        id % 2 === 0,
-        false
-      );
+    } else if (variant === 1) {
+      buildTower(blocks, pigs, 1100, 136, 2, 'ice', 'wood', ['minion', pickPig(0.1)], false, true);
+      blocks.push({ x: 1245, y: g(20), w: 34, h: 40, material: 'egg', shape: 'circle' });
+      buildTower(blocks, pigs, 1390, 136, 2, 'wood', 'ice', [pickPig(0.2), 'minion'], id % 2 === 0, false);
     } else {
-      // Pier with front wooden barrier & TNT core
       blocks.push({ x: 1005, y: g(45), w: 28, h: 90, material: 'wood' });
-      buildTower(
-        blocks,
-        pigs,
-        1195,
-        150,
-        2,
-        'wood',
-        'wood',
-        ['minion', pickPig(0.15)],
-        true,
-        true
-      );
+      buildTower(blocks, pigs, 1195, 150, 2, 'wood', 'wood', ['minion', pickPig(0.15)], true, true);
       buildTower(
         blocks,
         pigs,
@@ -405,339 +396,219 @@ function generateLevel(id: number): LevelDef {
         true
       );
     }
-
-    if (isBoss) {
-      pigs.push({ x: 1320, y: g(22), type: 'corporal' });
+    if (isBoss) pigs.push({ x: 1320, y: g(22), type: 'corporal' });
+  } else if (chapterIdx === 1) {
+    // Chapter 2 (11-20): Coral Reef Cove — Sky Balloons suspending TNT & Stone over Glass Roofs
+    if (variant === 0) {
+      buildTower(blocks, pigs, 1165, 150, 1, 'ice', 'ice', ['helmet'], false, false);
+      addBalloonPayload(blocks, 1165, 240, id % 2 === 0 ? 'tnt' : 'stone');
+      buildTower(blocks, pigs, 1425, 146, 2, 'wood', 'wood', ['minion', pickPig(0.2)], id >= 15, true);
+    } else if (variant === 1) {
+      buildTower(blocks, pigs, 1105, 136, 1, 'wood', 'ice', ['minion'], false, false);
+      addBalloonPayload(blocks, 1105, 240, 'tnt');
+      blocks.push({ x: 1265, y: g(20), w: 34, h: 40, material: 'egg', shape: 'circle' });
+      buildTower(blocks, pigs, 1420, 142, 2, 'ice', 'wood', [pickPig(0.2), 'helmet'], false, true);
+    } else {
+      buildTower(blocks, pigs, 1150, 148, 2, 'wood', 'ice', ['minion', 'helmet'], true, false);
+      buildTower(blocks, pigs, 1435, 146, 1, 'ice', 'ice', [pickPig(0.25)], false, false);
+      addBalloonPayload(blocks, 1435, 245, 'tnt');
     }
-  } else if (difficulty === 'Medium') {
-    // Medium: Stone front shields, rolling boulders, elevated steel platforms, bouncy drum obstacles
-    if (archetype === 0 || archetype === 3) {
-      // Front stone wall + Twin Towers + Elevated Steel Shelf
-      blocks.push({ x: 995, y: g(60), w: 34, h: 120, material: 'stone' });
-      blocks.push({ x: 995, y: g(142), w: 34, h: 44, material: 'ice' });
-
-      buildTower(
-        blocks,
-        pigs,
-        1165,
-        150,
-        2,
-        'stone',
-        'wood',
-        [pickPig(0.2), pickPig(0.35)],
-        id % 2 === 0,
-        true
-      );
-      buildTower(
-        blocks,
-        pigs,
-        1420,
-        146,
-        2,
-        'wood',
-        'stone',
-        [pickPig(0.3), pickPig(0.2)],
-        id % 2 === 1,
-        false
-      );
-
-      // Medium obstacle: Elevated steel shelf with pig guard or TNT
+    if (isBoss) pigs.push({ x: 1290, y: g(24), type: 'corporal' });
+  } else if (chapterIdx === 2) {
+    // Chapter 3 (21-30): Cobalt Jungle Outpost — Spiked Barricades & Perched Rolling Boulders
+    blocks.push({ x: 985, y: g(58), w: 30, h: 116, material: 'spike' });
+    if (variant === 0) {
+      buildTower(blocks, pigs, 1185, 150, 2, 'wood', 'stone', [pickPig(0.2), pickPig(0.3)], id % 2 === 0, true);
+      blocks.push({ x: 1365, y: g(75), w: 26, h: 150, material: 'stone' });
+      blocks.push({ x: 1475, y: g(75), w: 26, h: 150, material: 'stone' });
+      blocks.push({ x: 1420, y: g(162), w: 148, h: 22, material: 'wood' });
+      blocks.push({ x: 1388, y: g(192), w: 22, h: 36, material: 'ice' });
+      blocks.push({ x: 1430, y: g(206), w: 62, h: 62, material: 'boulder', shape: 'circle' });
+      pigs.push({ x: 1420, y: g(22), type: pickPig(0.25) });
+    } else if (variant === 1) {
+      buildTower(blocks, pigs, 1155, 148, 2, 'stone', 'wood', [pickPig(0.2), 'helmet'], false, true);
+      buildTower(blocks, pigs, 1435, 150, 2, 'wood', 'ice', ['minion', pickPig(0.3)], true, false);
+      blocks.push({ x: 1300, y: g(245), w: 132, h: 20, material: 'steel' });
+      pigs.push({ x: 1300, y: g(277), type: 'helmet' });
+    } else {
+      buildTower(blocks, pigs, 1170, 146, 1, 'stone', 'ice', [pickPig(0.2)], false, false);
+      addBalloonPayload(blocks, 1170, 245, 'boulder');
+      buildTower(blocks, pigs, 1445, 152, 2, 'wood', 'stone', [pickPig(0.3), 'helmet'], true, true);
+    }
+    if (isBoss) pigs.push({ x: 1565, y: g(26), type: 'corporal' });
+  } else if (chapterIdx === 3) {
+    // Chapter 4 (31-40): Timber Ravine — Elevated Steel Shelves, Bridges & Balloon TNT Drops
+    if (variant === 0) {
+      blocks.push({ x: 995, y: g(58), w: 32, h: 116, material: 'stone' });
+      buildTower(blocks, pigs, 1165, 150, 2, 'stone', 'wood', [pickPig(0.2), pickPig(0.35)], true, true);
+      buildTower(blocks, pigs, 1425, 146, 2, 'wood', 'stone', [pickPig(0.3), 'helmet'], false, false);
       blocks.push({ x: 1295, y: g(305), w: 148, h: 20, material: 'steel' });
       pigs.push({ x: 1295, y: g(337), type: 'helmet' });
-    } else if (archetype === 1 || archetype === 4) {
-      // Bouncy Spring Drum Obstacle + Boulder Perch
-      blocks.push({
-        x: 1035,
-        y: g(225),
-        w: 58,
-        h: 58,
-        material: 'bumper',
-        shape: 'circle',
-      });
-      // Boulder tower
-      blocks.push({ x: 1120, y: g(75), w: 28, h: 150, material: 'stone' });
-      blocks.push({ x: 1235, y: g(75), w: 28, h: 150, material: 'stone' });
-      blocks.push({ x: 1178, y: g(162), w: 158, h: 24, material: 'wood' });
-      blocks.push({ x: 1142, y: g(192), w: 24, h: 36, material: 'ice' });
-      blocks.push({
-        x: 1185,
-        y: g(208),
-        w: 64,
-        h: 64,
-        material: 'boulder',
-        shape: 'circle',
-      });
-      pigs.push({ x: 1178, y: g(22), type: pickPig(0.2) });
-
-      buildTower(
-        blocks,
-        pigs,
-        1425,
-        156,
-        2,
-        'wood',
-        'stone',
-        [pickPig(0.3), pickPig(0.4)],
-        true,
-        true
-      );
-      blocks.push({
-        x: 1300,
-        y: g(20),
-        w: 34,
-        h: 40,
-        material: 'egg',
-        shape: 'circle',
-      });
+    } else if (variant === 1) {
+      buildTower(blocks, pigs, 1125, 142, 2, 'wood', 'stone', [pickPig(0.25), 'helmet'], false, true);
+      buildTower(blocks, pigs, 1425, 142, 2, 'stone', 'wood', [pickPig(0.35), 'minion'], false, true);
+      blocks.push({ x: 1275, y: g(128), w: 126, h: 22, material: 'ice' });
+      pigs.push({ x: 1275, y: g(160), type: 'helmet' });
+      addBalloonPayload(blocks, 1275, 275, 'tnt');
     } else {
-      // Skybridge & Shielded Bunker with Bumper Deflector
-      buildTower(
-        blocks,
-        pigs,
-        1115,
-        144,
-        2,
-        'stone',
-        'wood',
-        [pickPig(0.25), pickPig(0.4)],
-        false,
-        true
-      );
-      buildTower(
-        blocks,
-        pigs,
-        1405,
-        144,
-        2,
-        'stone',
-        'wood',
-        [pickPig(0.3), pickPig(0.2)],
-        false,
-        true
-      );
-      // Center bridge & TNT
-      blocks.push({ x: 1260, y: g(128), w: 122, h: 22, material: 'ice' });
-      blocks.push({ x: 1260, y: g(25), w: 48, h: 48, material: 'tnt' });
-      blocks.push({ x: 1260, y: g(248), w: 132, h: 22, material: 'wood' });
-      pigs.push({ x: 1260, y: g(160), type: 'helmet' });
-
-      // Medium obstacle: angled steel deflector or bumper
-      blocks.push({
-        x: 985,
-        y: g(180),
-        w: 84,
-        h: 18,
-        material: 'bumper',
-        angle: -0.35,
-      });
+      blocks.push({ x: 985, y: g(60), w: 30, h: 120, material: 'spike' });
+      buildTower(blocks, pigs, 1185, 152, 2, 'stone', 'wood', [pickPig(0.3), 'corporal'], true, true);
+      buildTower(blocks, pigs, 1470, 146, 2, 'wood', 'stone', ['helmet', pickPig(0.25)], false, true);
     }
-
     if (isBoss) {
-      pigs.push({ x: 1555, y: g(26), type: 'corporal' });
-      blocks.push({ x: 1555, y: g(88), w: 110, h: 20, material: 'steel' });
+      pigs.push({ x: 1585, y: g(26), type: 'corporal' });
+      blocks.push({ x: 1585, y: g(88), w: 110, h: 20, material: 'steel' });
+    }
+  } else if (chapterIdx === 4) {
+    // Chapter 5 (41-50): Bouncy Bazaar — Spring Drum Bumpers & Spinning Windmill Gates
+    blocks.push({ x: 955, y: g(175), w: 18, h: 156, material: 'windmill' });
+    if (variant === 0) {
+      blocks.push({ x: 1055, y: g(295), w: 58, h: 58, material: 'bumper', shape: 'circle' });
+      buildTower(blocks, pigs, 1205, 152, 2, 'wood', 'stone', [pickPig(0.3), 'helmet'], true, true);
+      buildTower(blocks, pigs, 1475, 150, 2, 'stone', 'wood', [pickPig(0.35), 'corporal'], false, true);
+    } else if (variant === 1) {
+      blocks.push({ x: 1045, y: g(95), w: 56, h: 56, material: 'bumper', shape: 'circle' });
+      buildTower(blocks, pigs, 1215, 150, 2, 'stone', 'wood', ['helmet', pickPig(0.3)], false, true);
+      buildTower(blocks, pigs, 1485, 150, 2, 'wood', 'stone', ['corporal', pickPig(0.2)], true, false);
+      blocks.push({ x: 1350, y: g(295), w: 140, h: 20, material: 'steel' });
+      pigs.push({ x: 1350, y: g(328), type: 'helmet' });
+    } else {
+      blocks.push({ x: 1295, y: g(285), w: 86, h: 18, material: 'bumper', angle: -0.3 });
+      buildTower(blocks, pigs, 1155, 148, 2, 'stone', 'wood', [pickPig(0.25), 'helmet'], true, true);
+      buildTower(blocks, pigs, 1455, 152, 2, 'wood', 'stone', [pickPig(0.4), 'helmet'], false, true);
+      blocks.push({ x: 1305, y: g(20), w: 34, h: 40, material: 'egg', shape: 'circle' });
+    }
+    if (isBoss) {
+      pigs.push({ x: 1615, y: g(26), type: 'corporal' });
+      blocks.push({ x: 1615, y: g(90), w: 112, h: 20, material: 'steel' });
+    }
+  } else if (chapterIdx === 5) {
+    // Chapter 6 (51-60): Ironwood Fortress — Steel Eaves, Spiked Shields & Windmill Deflectors
+    blocks.push({ x: 985, y: g(60), w: 30, h: 120, material: 'spike' });
+    if (variant === 0) {
+      blocks.push({ x: 1220, y: g(305), w: 280, h: 20, material: 'steel' });
+      buildTower(blocks, pigs, 1145, 146, 2, 'stone', 'wood', ['helmet', pickPig(0.4)], true, false);
+      buildTower(blocks, pigs, 1345, 146, 2, 'wood', 'stone', [pickPig(0.35), 'corporal'], false, true);
+      pigs.push({ x: 1220, y: g(337), type: 'helmet' });
+      blocks.push({ x: 1520, y: g(195), w: 18, h: 150, material: 'windmill' });
+      pigs.push({ x: 1585, y: g(24), type: 'corporal' });
+    } else if (variant === 1) {
+      blocks.push({ x: 955, y: g(220), w: 18, h: 150, material: 'windmill' });
+      buildTower(blocks, pigs, 1185, 152, 2, 'stone', 'stone', ['helmet', 'corporal'], false, true);
+      buildTower(blocks, pigs, 1465, 154, 2, 'wood', 'stone', [pickPig(0.35), 'helmet'], true, true);
+      blocks.push({ x: 1325, y: g(290), w: 56, h: 56, material: 'bumper', shape: 'circle' });
+    } else {
+      blocks.push({ x: 1090, y: g(305), w: 115, h: 18, material: 'steel', angle: 0.16 });
+      blocks.push({ x: 1090, y: g(348), w: 62, h: 62, material: 'boulder', shape: 'circle' });
+      buildTower(blocks, pigs, 1215, 150, 2, 'stone', 'wood', [pickPig(0.35), 'helmet'], true, false);
+      buildTower(blocks, pigs, 1475, 154, 2, 'stone', 'stone', ['corporal', pickPig(0.3)], false, true);
+    }
+    if (isBoss) {
+      pigs.push({ x: 1595, y: g(26), type: 'corporal' });
+      blocks.push({ x: 1595, y: g(92), w: 112, h: 20, material: 'steel' });
+    }
+  } else if (chapterIdx === 6) {
+    // Chapter 7 (61-70): Piggy Gatehouses — Windmill Portcullis, Balloon Boulders & Steel Roofs
+    blocks.push({ x: 965, y: g(180), w: 18, h: 162, material: 'windmill' });
+    if (variant === 0) {
+      blocks.push({ x: 1245, y: g(310), w: 300, h: 22, material: 'steel' });
+      buildTower(blocks, pigs, 1155, 148, 2, 'stone', 'wood', ['helmet', 'corporal'], true, false);
+      buildTower(blocks, pigs, 1365, 148, 2, 'stone', 'stone', ['corporal', 'helmet'], false, true);
+      pigs.push({ x: 1245, y: g(344), type: 'corporal' });
+    } else if (variant === 1) {
+      buildTower(blocks, pigs, 1185, 150, 1, 'stone', 'ice', ['corporal'], false, false);
+      addBalloonPayload(blocks, 1185, 250, 'boulder');
+      buildTower(blocks, pigs, 1465, 158, 3, 'stone', 'wood', ['helmet', 'corporal', 'helmet'], true, true);
+    } else {
+      blocks.push({ x: 1055, y: g(275), w: 56, h: 56, material: 'bumper', shape: 'circle' });
+      buildTower(blocks, pigs, 1195, 154, 3, 'stone', 'wood', ['helmet', 'corporal', 'helmet'], true, true);
+      buildTower(blocks, pigs, 1485, 150, 2, 'stone', 'stone', ['corporal', 'helmet'], false, true);
+      blocks.push({ x: 1485, y: g(305), w: 176, h: 20, material: 'steel' });
+    }
+    if (isBoss) {
+      pigs.push({ x: 1610, y: g(36), type: 'king' });
+      blocks.push({ x: 1610, y: g(105), w: 120, h: 20, material: 'steel' });
+    }
+  } else if (chapterIdx === 7) {
+    // Chapter 8 (71-80): Obsidian Armory — Molten Magma Cores inside Stone Vaults & Bumpers
+    if (variant === 0) {
+      blocks.push({ x: 990, y: g(60), w: 28, h: 120, material: 'steel' });
+      blocks.push({ x: 1060, y: g(240), w: 56, h: 56, material: 'bumper', shape: 'circle' });
+      buildTower(blocks, pigs, 1195, 152, 2, 'stone', 'stone', ['corporal', 'helmet'], false, true);
+      blocks.push({ x: 1195, y: g(26), w: 48, h: 48, material: 'magma' });
+      buildTower(blocks, pigs, 1475, 154, 2, 'wood', 'stone', ['helmet', 'corporal'], true, true);
+    } else if (variant === 1) {
+      buildTower(blocks, pigs, 1145, 148, 2, 'stone', 'wood', ['helmet', 'corporal'], false, true);
+      blocks.push({ x: 1300, y: g(25), w: 48, h: 48, material: 'magma' });
+      blocks.push({ x: 1300, y: g(85), w: 116, h: 20, material: 'stone' });
+      pigs.push({ x: 1300, y: g(118), type: 'corporal' });
+      buildTower(blocks, pigs, 1455, 148, 2, 'stone', 'stone', ['corporal', 'helmet'], false, true);
+      blocks.push({ x: 1300, y: g(295), w: 260, h: 22, material: 'steel' });
+    } else {
+      blocks.push({ x: 965, y: g(185), w: 18, h: 160, material: 'windmill' });
+      buildTower(blocks, pigs, 1185, 152, 3, 'stone', 'wood', ['helmet', 'corporal', 'helmet'], false, true);
+      blocks.push({ x: 1345, y: g(26), w: 48, h: 48, material: 'magma' });
+      buildTower(blocks, pigs, 1500, 152, 2, 'stone', 'stone', ['corporal', 'helmet'], true, true);
+    }
+    if (isBoss) {
+      pigs.push({ x: 1630, y: g(36), type: 'king' });
+      blocks.push({ x: 1630, y: g(108), w: 120, h: 20, material: 'steel' });
+    }
+  } else if (chapterIdx === 8) {
+    // Chapter 9 (81-90): Mudbeard's Citadel — Double Windmills, Spiked Ramparts & Steel Battlements
+    blocks.push({ x: 960, y: g(60), w: 30, h: 120, material: 'spike' });
+    blocks.push({ x: 960, y: g(235), w: 18, h: 148, material: 'windmill' });
+    if (variant === 0) {
+      blocks.push({ x: 1230, y: g(310), w: 310, h: 22, material: 'steel' });
+      buildTower(blocks, pigs, 1145, 150, 2, 'stone', 'stone', ['helmet', 'corporal'], true, false);
+      buildTower(blocks, pigs, 1365, 150, 2, 'stone', 'wood', ['corporal', 'helmet'], false, true);
+      pigs.push({ x: 1230, y: g(344), type: 'corporal' });
+      blocks.push({ x: 1555, y: g(195), w: 18, h: 150, material: 'windmill' });
+    } else if (variant === 1) {
+      buildTower(blocks, pigs, 1175, 152, 3, 'stone', 'wood', ['helmet', 'corporal', 'helmet'], true, true);
+      blocks.push({ x: 1335, y: g(285), w: 56, h: 56, material: 'bumper', shape: 'circle' });
+      buildTower(blocks, pigs, 1495, 154, 2, 'stone', 'stone', ['corporal', 'helmet'], false, true);
+      blocks.push({ x: 1495, y: g(310), w: 180, h: 20, material: 'steel' });
+      pigs.push({ x: 1495, y: g(344), type: 'corporal' });
+    } else {
+      buildTower(blocks, pigs, 1145, 148, 2, 'stone', 'stone', ['helmet', 'corporal'], false, true);
+      addBalloonPayload(blocks, 1305, 255, 'tnt');
+      pigs.push({ x: 1305, y: g(26), type: 'corporal' });
+      buildTower(blocks, pigs, 1470, 152, 3, 'wood', 'stone', ['helmet', 'corporal', 'helmet'], true, true);
+    }
+    if (isBoss) {
+      pigs.push({ x: 1625, y: g(36), type: 'king' });
     }
   } else {
-    // Hard: Indestructible steel canopies, front steel shields, double bumpers, armored keeps & King bosses
-    if (isBoss) {
-      // Boss Fortress (every 10th level in Hard tier: 70, 80, 90, 100)
-      blocks.push({ x: 965, y: g(75), w: 30, h: 150, material: 'steel' });
-      blocks.push({
-        x: 965,
-        y: g(255),
-        w: 58,
-        h: 58,
-        material: 'bumper',
-        shape: 'circle',
-      });
-      // Overhead steel roof canopy protecting the inner keep
-      blocks.push({ x: 1275, y: g(340), w: 320, h: 22, material: 'steel' });
+    // Chapter 10 (91-100): Volcanic Throne Room — Combined Gauntlet (Magma + Windmills + Balloons + Bumpers + Steel)
+    blocks.push({ x: 965, y: g(75), w: 30, h: 150, material: 'steel' });
+    blocks.push({ x: 965, y: g(245), w: 58, h: 58, material: 'bumper', shape: 'circle' });
+    blocks.push({ x: 1275, y: g(345), w: 360, h: 22, material: 'steel' });
 
-      buildTower(
-        blocks,
-        pigs,
-        1145,
-        150,
-        2,
-        'stone',
-        'stone',
-        ['helmet', 'corporal'],
-        true,
-        false
-      );
-      buildTower(
-        blocks,
-        pigs,
-        1395,
-        150,
-        2,
-        'stone',
-        'wood',
-        ['corporal', 'helmet'],
-        false,
-        true
-      );
-      // King Mudbeard in central throne room
-      pigs.push({ x: 1270, y: g(36), type: 'king' });
-      blocks.push({
-        x: 1270,
-        y: g(120),
-        w: 110,
-        h: 22,
-        material: 'wood',
-      });
-      blocks.push({
-        x: 1270,
-        y: g(152),
-        w: 34,
-        h: 40,
-        material: 'egg',
-        shape: 'circle',
-      });
-      // Rear flank tower
-      buildTower(
-        blocks,
-        pigs,
-        1595,
-        130,
-        2,
-        'wood',
-        'stone',
-        ['helmet', 'minion'],
-        true,
-        true
-      );
-    } else if (archetype === 0 || archetype === 3) {
-      // Steel Canopy Bunker (must breach from side or bounce under!)
-      blocks.push({ x: 1220, y: g(305), w: 310, h: 22, material: 'steel' });
-      blocks.push({ x: 985, y: g(55), w: 28, h: 110, material: 'stone' });
-      buildTower(
-        blocks,
-        pigs,
-        1145,
-        146,
-        2,
-        'stone',
-        'wood',
-        [pickPig(0.45), pickPig(0.35)],
-        true,
-        false
-      );
-      buildTower(
-        blocks,
-        pigs,
-        1345,
-        146,
-        2,
-        'wood',
-        'stone',
-        [pickPig(0.55), pickPig(0.3)],
-        false,
-        true
-      );
-      // Pig perched ON TOP of steel canopy
-      pigs.push({ x: 1220, y: g(338), type: 'corporal' });
-      blocks.push({
-        x: 1510,
-        y: g(210),
-        w: 56,
-        h: 56,
-        material: 'bumper',
-        shape: 'circle',
-      });
-      pigs.push({ x: 1550, y: g(24), type: 'helmet' });
-    } else if (archetype === 1 || archetype === 4) {
-      // Twin Bumper Deflectors + Boulder Drop + Armored Keep
-      blocks.push({
-        x: 970,
-        y: g(150),
-        w: 56,
-        h: 56,
-        material: 'bumper',
-        shape: 'circle',
-      });
-      blocks.push({
-        x: 1090,
-        y: g(310),
-        w: 110,
-        h: 18,
-        material: 'steel',
-        angle: 0.18,
-      });
-      blocks.push({
-        x: 1090,
-        y: g(355),
-        w: 64,
-        h: 64,
-        material: 'boulder',
-        shape: 'circle',
-      });
-      buildTower(
-        blocks,
-        pigs,
-        1180,
-        152,
-        2,
-        'stone',
-        'stone',
-        [pickPig(0.5), pickPig(0.6)],
-        false,
-        true
-      );
-      buildTower(
-        blocks,
-        pigs,
-        1445,
-        160,
-        3,
-        'wood',
-        'stone',
-        [pickPig(0.4), pickPig(0.5), 'helmet'],
-        true,
-        false
-      );
+    buildTower(blocks, pigs, 1115, 146, 2, 'stone', 'stone', ['helmet', 'corporal'], true, false);
+    buildTower(blocks, pigs, 1435, 146, 2, 'stone', 'wood', ['corporal', 'helmet'], false, true);
+
+    if (variant === 0 || isBoss) {
+      pigs.push({ x: 1275, y: g(36), type: isBoss ? 'king' : 'corporal' });
+      blocks.push({ x: 1275, y: g(120), w: 112, h: 22, material: 'wood' });
+      blocks.push({ x: 1275, y: g(152), w: 48, h: 48, material: 'magma' });
+      blocks.push({ x: 1565, y: g(185), w: 18, h: 152, material: 'windmill' });
+    } else if (variant === 1) {
+      addBalloonPayload(blocks, 1275, 225, 'magma');
+      pigs.push({ x: 1275, y: g(26), type: 'corporal' });
+      blocks.push({ x: 1560, y: g(60), w: 30, h: 120, material: 'spike' });
     } else {
-      // Double Steel Shield Corridor + Multi-tier Citadel
-      blocks.push({ x: 975, y: g(85), w: 26, h: 170, material: 'steel' });
-      blocks.push({
-        x: 1055,
-        y: g(265),
-        w: 54,
-        h: 54,
-        material: 'bumper',
-        shape: 'circle',
-      });
-      buildTower(
-        blocks,
-        pigs,
-        1175,
-        154,
-        3,
-        'stone',
-        'wood',
-        [pickPig(0.45), pickPig(0.6), 'helmet'],
-        true,
-        true
-      );
-      buildTower(
-        blocks,
-        pigs,
-        1465,
-        154,
-        2,
-        'stone',
-        'stone',
-        [pickPig(0.55), pickPig(0.45)],
-        false,
-        true
-      );
-      blocks.push({ x: 1465, y: g(305), w: 180, h: 20, material: 'steel' });
-      pigs.push({ x: 1465, y: g(338), type: 'corporal' });
+      blocks.push({ x: 1275, y: g(180), w: 18, h: 146, material: 'windmill' });
+      blocks.push({ x: 1275, y: g(26), w: 48, h: 48, material: 'magma' });
+      pigs.push({ x: 1275, y: g(378), type: 'corporal' });
     }
+
+    buildTower(blocks, pigs, 1665, 134, 2, 'wood', 'stone', ['helmet', 'minion'], true, true);
   }
 
-  // Tailor bird roster to difficulty & materials present across all 11 hero birds
-  const hasStoneOrSteel = blocks.some(
-    (b) => b.material === 'stone' || b.material === 'steel'
+  // Tailor bird roster to difficulty & obstacles present across all 11 hero birds
+  const hasStoneOrArmor = blocks.some(
+    (b) => b.material === 'stone' || b.material === 'steel' || b.material === 'spike'
   );
   const hasIce = blocks.some((b) => b.material === 'ice');
   let birds: BirdType[];
@@ -760,7 +631,7 @@ function generateLevel(id: number): LevelDef {
       ['stella', 'terence', 'matilda', 'red'],
     ];
     birds = [...medSets[(id - 1) % medSets.length]];
-    if (hasStoneOrSteel && !birds.includes('bomb')) birds[1] = 'bomb';
+    if (hasStoneOrArmor && !birds.includes('bomb')) birds[1] = 'bomb';
     if (isBoss) birds.unshift('mighty');
   } else {
     const hardSets: BirdType[][] = [
@@ -785,12 +656,18 @@ function generateLevel(id: number): LevelDef {
   const t2 = t1 + 12000;
   const t3 = t2 + 12000;
 
-  const obstacleNote =
-    difficulty === 'Easy'
-      ? 'Timber & glass towers with accessible TNT crates.'
-      : difficulty === 'Medium'
-        ? 'Features stone shields, rolling boulders, and spring drum bumpers.'
-        : 'Armored with indestructible steel roofs, shield walls, and bumper deflectors.';
+  const chapterObstacleNotes = [
+    'Beachfront wood & glass towers with TNT harbor traps.',
+    'Pop sky balloons to drop TNT and boulders through glass roofs.',
+    'Guarded by spiked jungle barricades and perched rolling boulders.',
+    'Elevated steel shelves, ravine bridges, and balloon TNT drops.',
+    'Spinning windmill gates and spring drum bumpers deflect every shot.',
+    'Armored steel eaves, spiked shields, and spinning deflectors.',
+    'Windmill portcullis, balloon boulders, and reinforced steel roofs.',
+    'Molten magma cores hidden inside stone vaults and bumper chambers.',
+    'Double spinning windmills, spiked ramparts, and steel battlements.',
+    'Volcanic gauntlet of magma cores, windmills, balloons, and steel keeps.',
+  ];
 
   return {
     id,
@@ -798,8 +675,8 @@ function generateLevel(id: number): LevelDef {
     name: isBoss ? `${name} (Boss)` : name,
     subtitle:
       id === 100
-        ? 'Final battle against King Leonard Mudbeard behind steel battlements!'
-        : obstacleNote,
+        ? 'Final battle against King Leonard Mudbeard amid magma, windmills & steel!'
+        : chapterObstacleNotes[chapterIdx],
     difficulty,
     theme: chapterCfg.theme,
     birds,

@@ -1167,13 +1167,136 @@ export function drawBlock(ctx: CanvasRenderingContext2D, block: RenderBlock): vo
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('TNT', 0, 1);
+  } else if (block.material === 'balloon') {
+    const r = block.w / 2;
+    // Tether string below
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, r);
+    ctx.lineTo(0, r + 24);
+    ctx.stroke();
+
+    // Glossy coral-magenta balloon
+    const bGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.12, 0, 0, r);
+    bGrad.addColorStop(0, '#F9A8D4');
+    bGrad.addColorStop(0.45, '#EC4899');
+    bGrad.addColorStop(1, '#9D174D');
+    ctx.fillStyle = bGrad;
+    ctx.strokeStyle = '#831843';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Balloon tie knot
+    ctx.fillStyle = '#BE185D';
+    ctx.beginPath();
+    ctx.moveTo(-4, r);
+    ctx.lineTo(4, r);
+    ctx.lineTo(0, r + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Specular shine
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.34, -r * 0.34, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (block.material === 'spike') {
+    // Reinforced dark timber core
+    ctx.fillStyle = '#451A03';
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-hw, -hh, block.w, block.h, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Steel barricade spikes pointing left toward slingshot
+    ctx.fillStyle = '#CBD5E1';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.4;
+    const spikeCount = Math.max(3, Math.floor(block.h / 22));
+    for (let i = 0; i < spikeCount; i++) {
+      const sy = -hh + 11 + (i * (block.h - 22)) / Math.max(1, spikeCount - 1);
+      ctx.beginPath();
+      ctx.moveTo(-hw, sy - 7);
+      ctx.lineTo(-hw - 12, sy);
+      ctx.lineTo(-hw, sy + 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Iron bands
+    ctx.fillStyle = '#64748B';
+    ctx.fillRect(-hw + 3, -hh + 6, Math.max(0, block.w - 6), 5);
+    ctx.fillRect(-hw + 3, hh - 11, Math.max(0, block.w - 6), 5);
+  } else if (block.material === 'windmill') {
+    // Rotating hazard paddle blade
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-hw, -hh, block.w, block.h, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Amber hazard tips on both ends
+    ctx.fillStyle = '#F59E0B';
+    if (block.h >= block.w) {
+      ctx.fillRect(-hw + 2, -hh + 3, block.w - 4, 22);
+      ctx.fillRect(-hw + 2, hh - 25, block.w - 4, 22);
+    } else {
+      ctx.fillRect(-hw + 3, -hh + 2, 22, block.h - 4);
+      ctx.fillRect(hw - 25, -hh + 2, 22, block.h - 4);
+    }
+
+    // Center brass axle hub
+    ctx.fillStyle = '#FACC15';
+    ctx.strokeStyle = '#78350F';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.min(13, Math.max(8, Math.min(block.w, block.h) * 0.62)), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (block.material === 'magma') {
+    // Cracked obsidian block with glowing molten veins
+    ctx.fillStyle = '#1C1917';
+    ctx.strokeStyle = '#7C2D12';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-hw, -hh, block.w, block.h, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing lava veins
+    ctx.strokeStyle = '#F97316';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.65, -hh * 0.55);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(hw * 0.65, hh * 0.5);
+    ctx.moveTo(hw * 0.55, -hh * 0.6);
+    ctx.lineTo(-hw * 0.1, hh * 0.15);
+    ctx.lineTo(-hw * 0.55, hh * 0.65);
+    ctx.stroke();
+
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.min(hw, hh) * 0.28, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Damage cracks overlay (only on destructible blocks)
   if (
     dmg > 0.25 &&
     block.material !== 'steel' &&
-    block.material !== 'bumper'
+    block.material !== 'bumper' &&
+    block.material !== 'windmill' &&
+    block.material !== 'balloon'
   ) {
     ctx.strokeStyle = block.material === 'ice' ? '#FFFFFF' : '#1E293B';
     ctx.lineWidth = dmg > 0.6 ? 2.2 : 1.3;
